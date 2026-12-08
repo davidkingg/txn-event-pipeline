@@ -1,0 +1,20 @@
+version: 2
+
+models:
+  - name: fct_daily_account_metrics
+    description: Daily transaction counts, completed value and failure rate per account.
+    columns:
+      - name: event_date
+        tests: [not_null]
+      - name: account_id
+        tests: [not_null]
+      - name: txn_count
+        tests: [not_null]
+      - name: failure_rate
+        tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 1
+    tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [event_date, account_id]

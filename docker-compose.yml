@@ -1,0 +1,33 @@
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:v24.2.7
+    command:
+      - redpanda
+      - start
+      - --overprovisioned
+      - --smp=1
+      - --memory=512M
+      - --reserve-memory=0M
+      - --node-id=0
+      - --check=false
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://localhost:19092
+    ports:
+      - "19092:19092"
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:24.8
+    depends_on: [redpanda]
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      # files run in name order on first start of an empty data directory
+      - ./sql/01_tables.sql:/docker-entrypoint-initdb.d/01_tables.sql:ro
+      - ./sql/02_kafka.sql:/docker-entrypoint-initdb.d/02_kafka.sql:ro
+      - ./sql/03_metrics.sql:/docker-entrypoint-initdb.d/03_metrics.sql:ro
+    environment:
+      CLICKHOUSE_DB: default
+      CLICKHOUSE_USER: default
+      CLICKHOUSE_PASSWORD: ""
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1

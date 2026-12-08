@@ -1,0 +1,12 @@
+# Copy to ~/.dbt/profiles.yml (or point DBT_PROFILES_DIR at this folder)
+txn_analytics:
+  target: local
+  outputs:
+    local:
+      type: clickhouse
+      host: localhost
+      port: 8123
+      user: default
+      password: ""
+      schema: default
+      secure: false

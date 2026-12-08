@@ -1,0 +1,11 @@
+name: txn_analytics
+version: "1.0.0"
+profile: txn_analytics
+model-paths: ["models"]
+
+models:
+  txn_analytics:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
